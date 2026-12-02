@@ -1,0 +1,152 @@
+{% extends 'tasks/base.html' %}
+{% load static %}
+
+{% block title %}Task Manager | Know what is due before it is late{% endblock %}
+
+{# Is page ka apna CSS (prefix rt-) aur font #}
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="{% static 'tasks/css/root.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="rt-page">
+
+  {# ===== 1. Hero: heading + sample task list ===== #}
+  <section class="rt-hero row align-items-center g-5">
+    <div class="col-lg-6">
+      <h1 class="rt-title">Know what is due before it is late.</h1>
+      <p class="rt-lead">
+        Task Manager is a Django web app. Add tasks with a deadline and a priority,
+        then track which are pending, completed or overdue.
+      </p>
+      <a class="rt-btn" href="{% url 'signup' %}">
+        <i class="bi bi-person-plus-fill"></i> Create account
+      </a>
+      <p class="rt-signin">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+    </div>
+
+    <div class="col-lg-6">
+      {# Static sample (database se nahi), isliye "Sample data" likha hai #}
+      <div class="rt-mock" role="img" aria-label="Sample task list with one overdue task">
+        <div class="rt-mock-head">
+          <span class="fw-bold"><i class="bi bi-list-check me-2"></i>My tasks</span>
+          <span class="rt-note">Sample data</span>
+        </div>
+
+        {# Overdue task: red border + pulsing icon #}
+        <div class="rt-row rt-row-overdue">
+          <i class="bi bi-exclamation-octagon-fill rt-alert-icon"></i>
+          <div class="rt-row-main">
+            <div class="rt-row-title">Submit DBMS assignment</div>
+            <div class="rt-row-meta">Overdue by 2 days</div>
+          </div>
+          <span class="rt-pr rt-pr-h">High</span>
+        </div>
+
+        <div class="rt-row">
+          <i class="bi bi-clock rt-row-icon"></i>
+          <div class="rt-row-main">
+            <div class="rt-row-title">Revise Python functions</div>
+            <div class="rt-row-meta">Due tomorrow</div>
+          </div>
+          <span class="rt-pr rt-pr-m">Medium</span>
+        </div>
+
+        <div class="rt-row">
+          <i class="bi bi-clock rt-row-icon"></i>
+          <div class="rt-row-main">
+            <div class="rt-row-title">Update resume</div>
+            <div class="rt-row-meta">Due in 6 days</div>
+          </div>
+          <span class="rt-pr rt-pr-l">Low</span>
+        </div>
+
+        {# Completed task: cut-off title #}
+        <div class="rt-row rt-row-done">
+          <i class="bi bi-check-circle-fill rt-ok-icon"></i>
+          <div class="rt-row-main">
+            <div class="rt-row-title">Push project to GitHub</div>
+            <div class="rt-row-meta">Completed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ===== 2. Features: sirf wahi jo sach mein bana hai ===== #}
+  <section class="rt-section">
+    <h2 class="rt-h2">What you can do</h2>
+    <div class="row g-x-5">
+      <div class="col-md-6"><div class="rt-feature">
+        <i class="bi bi-plus-circle"></i>
+        <div><h3>Add tasks</h3><p>Title, optional description, deadline and priority.</p></div>
+      </div></div>
+      <div class="col-md-6"><div class="rt-feature">
+        <i class="bi bi-pencil-square"></i>
+        <div><h3>Edit and delete</h3><p>Change details later. Delete asks for confirmation first.</p></div>
+      </div></div>
+      <div class="col-md-6"><div class="rt-feature">
+        <i class="bi bi-flag-fill"></i>
+        <div><h3>Set priority</h3><p>High, Medium or Low on every task.</p></div>
+      </div></div>
+      <div class="col-md-6"><div class="rt-feature">
+        <i class="bi bi-check2-circle"></i>
+        <div><h3>Track status</h3><p>Each task is either pending or completed.</p></div>
+      </div></div>
+      <div class="col-md-6"><div class="rt-feature">
+        <i class="bi bi-search"></i>
+        <div><h3>Search and filter</h3><p>Find tasks by text, status or priority.</p></div>
+      </div></div>
+      <div class="col-md-6"><div class="rt-feature">
+        <i class="bi bi-person-badge"></i>
+        <div><h3>Your own account</h3><p>Sign up and sign in with a username and password.</p></div>
+      </div></div>
+    </div>
+  </section>
+
+  {# ===== 3. How to use: ye sach mein sequence hai, isliye numbers ===== #}
+  <section class="rt-section">
+    <h2 class="rt-h2">How to use it</h2>
+    <div class="row g-4">
+      <div class="col-md-4"><div class="rt-step">
+        <span class="rt-step-no">1</span>
+        <h3>Create an account</h3>
+        <p>Pick a username and password on the sign up page.</p>
+      </div></div>
+      <div class="col-md-4"><div class="rt-step">
+        <span class="rt-step-no">2</span>
+        <h3>Add a task</h3>
+        <p>Give it a deadline and a priority.</p>
+      </div></div>
+      <div class="col-md-4"><div class="rt-step">
+        <span class="rt-step-no">3</span>
+        <h3>Update as you go</h3>
+        <p>Edit a task and set its status to completed when it is done.</p>
+      </div></div>
+    </div>
+  </section>
+
+  {# ===== 4. Technologies ===== #}
+  <section class="rt-section">
+    <h2 class="rt-h2">Built with</h2>
+    <ul class="rt-stack">
+      <li><i class="bi bi-filetype-py"></i><strong>Python 3.13</strong><span>Language</span></li>
+      <li><i class="bi bi-hdd-stack"></i><strong>Django 6.1.1</strong><span>Web framework</span></li>
+      <li><i class="bi bi-database"></i><strong>SQLite</strong><span>Database</span></li>
+      <li><i class="bi bi-bootstrap"></i><strong>Bootstrap 5.3.3</strong><span>Layout and styling</span></li>
+      <li><i class="bi bi-filetype-js"></i><strong>JavaScript</strong><span>Light and dark theme switch</span></li>
+    </ul>
+  </section>
+
+  {# ===== 5. Closing CTA + footer ===== #}
+  <section class="rt-cta">
+    <h2 class="rt-cta-title">Start with your first task.</h2>
+    <a class="rt-btn" href="{% url 'signup' %}"><i class="bi bi-person-plus-fill"></i> Create account</a>
+  </section>
+  <p class="rt-foot">Final-year diploma project, built with Django.</p>
+
+</div>
+{% endblock %}

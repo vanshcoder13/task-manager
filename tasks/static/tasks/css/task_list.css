@@ -1,0 +1,299 @@
+/* =====================================================================
+   task_list.css - sirf Task List page ki styling
+   Saari classes `.tl` se shuru hoti hain, isliye baaki pages pe asar nahi.
+   Sections: 1 Theme | 2 Hero | 3 Stats | 4 Toolbar | 5 Task item | 6 Chips
+             7 Grid view | 8 Empty | 9 Floating buttons | 10 Popup
+             11 Animation | 12 Responsive | 13 Accessibility | 14 Print
+   ===================================================================== */
+
+/* ---------- 1. THEME: rang yahan se badlo ---------- */
+.tl {
+    --brand: #4f46e5;
+    --ink: #0f172a;          /* main text */
+    --muted: #64748b;        /* halka text */
+    --line: #e2e8f0;         /* borders */
+    --card: #fff;
+    --high: #ef4444;
+    --med: #f59e0b;
+    --low: #10b981;
+    --r: 16px;               /* gol kone */
+    --sh: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .07);
+    --sh2: 0 2px 4px rgba(15, 23, 42, .05), 0 16px 32px rgba(15, 23, 42, .13);
+    color: var(--ink);
+}
+
+/* ---------- 2. HERO BANNER ---------- */
+.tl-hero {
+    position: relative;      /* ::after circle ke liye */
+    overflow: hidden;        /* circle banner se bahar na nikle */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.6rem;
+    margin-bottom: 1.25rem;
+    border-radius: 20px;
+    color: #fff;
+    background: linear-gradient(135deg, #4338ca, #7c3aed);
+    box-shadow: 0 14px 30px rgba(79, 70, 229, .3);
+}
+/* Kone mein halka gol decoration */
+.tl-hero::after {
+    content: "";
+    position: absolute;
+    right: -50px;
+    top: -70px;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+}
+.tl-hero > * { position: relative; z-index: 1; }   /* content circle ke upar */
+.tl-hero h1 {
+    margin: 0 0 .25rem;
+    font-weight: 800;
+    font-size: clamp(1.4rem, 3.2vw, 2rem);         /* screen ke hisaab se size */
+}
+.tl-hero p { margin: 0; opacity: .85; }
+
+/* Progress ring: --p (0 se 100) se conic-gradient bharta hai */
+.tl-ring {
+    --p: 0;
+    flex: none;
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(#fff calc(var(--p) * 1%), rgba(255, 255, 255, .25) 0);
+}
+.tl-ring span {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    background: #4f46e5;
+}
+
+/* ---------- 3. STAT TILES ---------- */
+.tl-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);          /* mobile: 2x2 */
+    gap: .8rem;
+    margin-bottom: 1.25rem;
+}
+.tl-stat {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    width: 100%;
+    padding: .9rem;
+    text-align: left;
+    cursor: pointer;
+    color: inherit;
+    text-decoration: none;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--sh);
+    transition: transform .2s, box-shadow .2s;
+}
+.tl-stat:hover { transform: translateY(-3px); box-shadow: var(--sh2); color: inherit; }
+.tl-stat i {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 1.2rem;
+}
+.tl-stat b { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.tl-stat small { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tl-stat.on { outline: 2px solid var(--high); }     /* overdue filter chalu ho to */
+/* Har tile ke icon ka rang */
+.i-all { background: #eef2ff; color: #4f46e5; }
+.i-pen { background: #fef3c7; color: #d97706; }
+.i-don { background: #d1fae5; color: #059669; }
+.i-ove { background: #fee2e2; color: #dc2626; }
+
+/* ---------- 4. TOOLBAR AUR QUICK BAR ---------- */
+.tl-box {
+    padding: .8rem;
+    margin-bottom: .9rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--sh);
+}
+.tl-box .form-control,
+.tl-box .form-select { border-radius: 10px; }
+
+.tl-quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: .9rem;
+}
+.tl-quick .count { margin-right: auto; font-size: .9rem; color: var(--muted); }
+.tl-find { max-width: 200px; }
+.tl-sortsel { max-width: 170px; }
+
+/* List/Grid toggle */
+.tl-seg {
+    display: inline-flex;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+.tl-seg button { border: 0; background: none; padding: .4rem .7rem; color: var(--muted); }
+.tl-seg button.on { background: #eef2ff; color: var(--brand); }
+
+/* ---------- 5. TASK ITEM ---------- */
+.tl-stack { display: grid; gap: .85rem; }
+
+.tl-item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;           /* tick | content | buttons */
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 1.1rem;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 5px solid #cbd5e1;                 /* default, priority se badlega */
+    border-radius: var(--r);
+    box-shadow: var(--sh);
+    transition: transform .2s, box-shadow .2s;
+    /* --i HTML se aata hai (0,1,2..): har card thoda der se fade-in, max 480ms */
+    animation: tlUp .45s ease both;
+    animation-delay: min(calc(var(--i) * 40ms), 480ms);
+}
+.tl-item[hidden] { display: none; }                 /* JS ka hidden, display:grid se na dabe */
+.tl-item:hover { transform: translateY(-2px); box-shadow: var(--sh2); }
+
+/* Priority ke hisaab se left border ka rang */
+.tl-item.prio-H { border-left-color: var(--high); }
+.tl-item.prio-M { border-left-color: var(--med); }
+.tl-item.prio-L { border-left-color: var(--low); }
+
+.tl-item.overdue { background: #fffafa; }           /* overdue halka laal */
+.tl-item.done { opacity: .75; }                     /* completed thoda fika */
+.tl-item.done h3 { text-decoration: line-through; color: var(--muted); }
+
+.tl-tick { font-size: 1.6rem; line-height: 1; color: #cbd5e1; }
+.tl-item.done .tl-tick { color: var(--low); }
+.tl-item h3 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.tl-item p { margin: .2rem 0 .5rem; font-size: .9rem; color: var(--muted); }
+.tl-meta { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tl-act { display: flex; gap: .4rem; }
+
+/* ---------- 6. CHIPS ---------- */
+.tl-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .2rem .6rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #475569;
+}
+.c-H, .c-over { background: #fee2e2; color: #b91c1c; }   /* High aur Overdue */
+.c-M          { background: #fef3c7; color: #b45309; }   /* Medium */
+.c-L, .c-done { background: #d1fae5; color: #047857; }   /* Low aur Completed */
+
+/* ---------- 7. GRID VIEW: cards kai column mein ---------- */
+.tl-stack.grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+.tl-stack.grid .tl-item { grid-template-columns: auto 1fr; align-items: start; }
+.tl-stack.grid .tl-act {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+    padding-top: .6rem;
+    border-top: 1px solid var(--line);
+}
+
+/* ---------- 8. EMPTY STATE ---------- */
+.tl-empty { padding: 3rem 1rem; text-align: center; color: var(--muted); }
+.tl-empty[hidden] { display: none; }
+.tl-empty i { font-size: 3rem; color: #a5b4fc; }
+
+/* ---------- 9. FLOATING BUTTONS ---------- */
+.tl-fab {                                           /* mobile pe Add (+) */
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 20;
+    width: 56px;
+    height: 56px;
+    display: none;                                  /* mobile pe media query dikhati hai */
+    place-items: center;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    text-decoration: none;
+    color: #fff;
+    background: var(--brand);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, .45);
+}
+.tl-top {                                           /* upar jaane ka arrow */
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 20;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--brand);
+    background: #fff;
+    box-shadow: var(--sh2);
+}
+.tl-top[hidden] { display: none; }
+
+/* ---------- 10. DELETE POPUP ---------- */
+.tl-dialog {
+    max-width: min(92vw, 400px);
+    padding: 1.4rem;
+    border: 0;
+    border-radius: var(--r);
+    box-shadow: var(--sh2);
+}
+.tl-dialog::backdrop { background: rgba(15, 23, 42, .5); backdrop-filter: blur(2px); }
+
+/* ---------- 11. ANIMATION ---------- */
+@keyframes tlUp {
+    from { opacity: 0; transform: translateY(14px); }   /* shuru: neeche, gayab */
+    to   { opacity: 1; transform: none; }               /* ant: apni jagah */
+}
+
+/* ---------- 12. RESPONSIVE ---------- */
+@media (min-width: 992px) {                         /* laptop: 4 tiles ek line */
+    .tl-stats { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 767.98px) {                      /* tablet aur phone */
+    .tl-fab { display: grid; }
+    .tl-hero { padding: 1.2rem; }
+}
+@media (max-width: 575.98px) {                      /* phone */
+    .tl-item { grid-template-columns: auto 1fr; }
+    .tl-act {                                       /* buttons card ke neeche poori line */
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+        padding-top: .6rem;
+        border-top: 1px solid var(--line);
+    }
+    .tl-item:hover, .tl-stat:hover { transform: none; }   /* phone pe hover jump nahi */
+}
+
+/* ---------- 13. ACCESSIBILITY: jinhone device mein animation band rakhi hai ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .tl * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- 14. PRINT: chhapte waqt buttons aur filters nahi ---------- */
+@media print {
+    .tl-fab, .tl-top, .tl-act, .tl-box, .tl-quick { display: none !important; }
+}

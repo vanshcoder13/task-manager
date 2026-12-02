@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Task Manager Pro{% endblock %}</title>
+
+    {# 1. Anti-Flicker Execution (Instant Safe Theme Sync) #}
+    <script>
+      (function() {
+        var t = localStorage.getItem('tm_theme');
+        if (!t) {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.setAttribute('data-bs-theme', t);
+      })();
+    </script>
+
+    {# 2. Stylesheet Pipeline #}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'tasks/css/style.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    {# Navbar: logged-in aur logged-out ko alag links dikhte hain #}
+    <nav class="navbar navbar-expand-md app-nav sticky-top">
+        <div class="container">
+
+            {# Logo: logged-in ho to dashboard par, warna landing page par #}
+            <a class="navbar-brand d-flex align-items-center"
+               href="{% if request.user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}">
+                <span class="brand-mark me-2"><i class="bi bi-check2-square text-primary"></i></span>
+                <span class="fw-bold">Task Manager</span>
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#mainNav" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-md-center gap-2 mt-2 mt-md-0">
+
+                    {# Sirf logged-in user ko: Home (dashboard), Tasks aur Settings #}
+                    {% if request.user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link px-2 {% if request.resolver_match.url_name == 'dashboard' %}active fw-bold{% endif %}"
+                           href="{% url 'dashboard' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link px-2 {% if request.resolver_match.url_name == 'task_list' %}active fw-bold{% endif %}"
+                           href="{% url 'task_list' %}">Tasks</a>
+                    </li>
+                    <li class="nav-item">
+                        {# '/account/' address mein ho to bold (aage ke settings pages par bhi) #}
+                        <a class="nav-link px-2 {% if '/account/' in request.path %}active fw-bold{% endif %}"
+                           href="{% url 'account_settings' %}">Settings</a>
+                    </li>
+                    {% endif %}
+
+                    {# Theme switcher: sabko dikhta hai (IDs same, main.js ke liye) #}
+                    <li class="nav-item">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 d-flex align-items-center gap-2" id="globalThemeToggle" aria-label="Toggle visual theme">
+                            <i class="bi bi-moon-stars-fill" id="globalThemeIcon"></i>
+                            <span id="globalThemeText" class="small fw-semibold">Dark</span>
+                        </button>
+                    </li>
+
+                    {# Right side: logged-in ko Add Task + user menu, logged-out ko Sign In + Create Account #}
+                    {% if request.user.is_authenticated %}
+                    <li class="nav-item ms-md-1">
+                        <a class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm d-flex align-items-center gap-1" href="{% url 'add_task' %}">
+                            <i class="bi bi-plus-lg"></i> <span>Add Task</span>
+                        </a>
+                    </li>
+
+                    {# User menu: click par dropdown (Bootstrap ka JS neeche pehle se loaded hai) #}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle px-2 d-flex align-items-center gap-2" href="#"
+                           role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+                            <i class="bi bi-person-circle fs-5"></i>
+                            <span class="nav-user-name">{{ request.user.username }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {# Poora username (toggle par chhota ho sakta hai) #}
+                            <li>
+                                <span class="dropdown-item-text small text-body-secondary">
+                                    Signed in as<br>
+                                    <strong class="text-body text-break">{{ request.user.username }}</strong>
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            {# Logout POST form hai (link nahi): logout_view sirf POST leta hai #}
+                            <li>
+                                <form method="post" action="{% url 'logout' %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item d-flex align-items-center gap-2">
+                                        <i class="bi bi-box-arrow-right"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link px-2 {% if request.resolver_match.url_name == 'login' %}active fw-bold{% endif %}"
+                           href="{% url 'login' %}">Sign In</a>
+                    </li>
+                    <li class="nav-item ms-md-1">
+                        <a class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm" href="{% url 'signup' %}">Create Account</a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    {# Flash messages #}
+    <main class="container py-4">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {# Scripts #}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'tasks/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

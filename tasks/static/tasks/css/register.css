@@ -1,0 +1,135 @@
+/* ===== register.css: signup page ki styling (prefix rg-) ===== */
+
+/* Colors variables mein: light theme default */
+.rg-page {
+    --rg-ink: #101418;
+    --rg-muted: #5b6672;
+    --rg-line: #d9dde2;
+    --rg-surface: #ffffff;
+    --rg-signal: #d92d27;
+    --rg-on-signal: #ffffff;
+    color: var(--rg-ink);
+    font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+/* Dark theme: base.html html tag par data-bs-theme="dark" lagata hai */
+[data-bs-theme="dark"] .rg-page {
+    --rg-ink: #e9ecef;
+    --rg-muted: #9aa5b1;
+    --rg-line: #2a3139;
+    --rg-surface: #161a1f;
+    --rg-signal: #ff5a52;
+    --rg-on-signal: #101418;
+}
+
+/* Layout: mobile par ek column, laptop par do */
+.rg-wrap {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: center;
+    min-height: 70vh;
+}
+@media (min-width: 992px) {
+    .rg-wrap { grid-template-columns: 1.1fr 0.9fr; gap: 4rem; }
+}
+
+/* Left: heading + points */
+.rg-title {
+    font-weight: 900;
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    max-width: 13ch;
+    margin-bottom: 1rem;
+}
+.rg-lead { color: var(--rg-muted); font-size: 1.1rem; line-height: 1.6; max-width: 40ch; margin-bottom: 2rem; }
+.rg-points { list-style: none; padding: 0; margin: 0; }
+.rg-points li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--rg-line);
+    max-width: 24rem;
+    font-weight: 600;
+}
+.rg-points i { color: var(--rg-signal); font-size: 1.3rem; }
+
+/* Right: form card */
+.rg-card {
+    width: 100%;
+    max-width: 26rem;
+    padding: 2rem;
+    background: var(--rg-surface);
+    border: 1px solid var(--rg-line);
+    border-top: 4px solid var(--rg-signal);
+    border-radius: 0.75rem;
+    box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.45);
+}
+.rg-card-title { font-weight: 800; font-size: 1.6rem; margin-bottom: 1.5rem; }
+.rg-label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; }
+
+/* Input group: icon + field + (password par) eye button */
+.rg-field .input-group-text { background: transparent; border-color: var(--rg-line); color: var(--rg-muted); }
+.rg-field .form-control { border-color: var(--rg-line); padding: 0.7rem 0.85rem; }
+.rg-field .form-control:focus {
+    border-color: var(--rg-signal);
+    box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--rg-signal) 25%, transparent);
+}
+.rg-toggle {
+    background: transparent;
+    border: 1px solid var(--rg-line);
+    border-left: 0;
+    color: var(--rg-muted);
+    padding: 0 0.85rem;
+    border-radius: 0 0.375rem 0.375rem 0;
+}
+.rg-toggle:hover { color: var(--rg-ink); }
+
+/* Errors */
+.rg-error {
+    margin-bottom: 1rem;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.9rem;
+    color: var(--rg-signal);
+    background: color-mix(in srgb, var(--rg-signal) 10%, transparent);
+    border-left: 4px solid var(--rg-signal);
+    border-radius: 0.375rem;
+}
+.rg-field-error { margin-top: 0.3rem; font-size: 0.85rem; color: var(--rg-signal); }
+
+/* Submit button */
+.rg-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.85rem 1.4rem;
+    border: 0;
+    background: var(--rg-signal);
+    color: var(--rg-on-signal);
+    font-weight: 800;
+    border-radius: 0.5rem;
+    transition: transform 0.15s ease;
+}
+.rg-btn:hover { transform: translateY(-2px); }
+
+.rg-switch { margin: 1.5rem 0 0; text-align: center; color: var(--rg-muted); font-size: 0.95rem; }
+.rg-switch a { color: var(--rg-ink); font-weight: 700; }
+
+/* Keyboard focus dikhna chahiye (accessibility) */
+.rg-btn:focus-visible, .rg-toggle:focus-visible, .rg-switch a:focus-visible {
+    outline: 3px solid var(--rg-signal);
+    outline-offset: 3px;
+}
+
+@media (max-width: 575.98px) { .rg-card { padding: 1.5rem; } }
+
+/* Motion se dikkat hone walon ke liye animation band */
+@media (prefers-reduced-motion: reduce) {
+    .rg-btn { transition: none; }
+}
+/* "(optional)" tag aur chhota hint */
+.rg-optional { font-weight: 400; color: var(--rg-muted); }
+.rg-hint { margin-top: 0.3rem; font-size: 0.8rem; color: var(--rg-muted); }

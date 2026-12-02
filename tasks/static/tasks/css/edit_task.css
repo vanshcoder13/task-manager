@@ -1,0 +1,180 @@
+/* =====================================================================
+   edit_task.css - Edit Task page ki styling
+   Saari classes `.ef` se shuru hoti hain, isliye baaki pages pe asar nahi.
+   Sections: 1 Theme | 2 Breadcrumb | 3 Hero | 4 Form card | 5 Side boxes
+             6 Popup | 7 Animation | 8 Responsive | 9 Accessibility
+   ===================================================================== */
+
+/* ---------- 1. THEME ---------- */
+.ef {
+    --brand: #4f46e5;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --high: #ef4444;
+    --med: #f59e0b;
+    --low: #10b981;
+    --r: 16px;
+    --sh: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px rgba(15, 23, 42, .07);
+    --sh2: 0 2px 4px rgba(15, 23, 42, .05), 0 16px 32px rgba(15, 23, 42, .13);
+    color: var(--ink);
+}
+
+/* ---------- 2. BREADCRUMB ---------- */
+.ef-crumb { margin-bottom: .75rem; font-size: .85rem; color: var(--muted); }
+.ef-crumb a { color: var(--brand); text-decoration: none; }
+
+/* ---------- 3. HERO BANNER (rang priority se) ---------- */
+.ef-hero {
+    position: relative;                              /* ::after circle ke liye */
+    overflow: hidden;                                /* circle banner se bahar na nikle */
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    border-radius: 20px;
+    color: #fff;
+    background: linear-gradient(135deg, #4338ca, #7c3aed);   /* default */
+    box-shadow: 0 14px 30px rgba(15, 23, 42, .2);
+    transition: background .3s;                      /* priority badalne pe rang halke se badle */
+    animation: efUp .45s ease both;
+}
+.ef-hero::after {                                    /* kone mein decoration circle */
+    content: "";
+    position: absolute;
+    right: -50px;
+    top: -60px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .13);
+}
+.ef-hero > * { position: relative; z-index: 1; }     /* content circle ke upar */
+.ef-hero.ef-prio-H { background: linear-gradient(135deg, #ef4444, #be123c); }
+.ef-hero.ef-prio-M { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+.ef-hero.ef-prio-L { background: linear-gradient(135deg, #10b981, #0f766e); }
+
+.ef-hero-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.ef-eyebrow { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.ef-hero h1 {
+    margin: .35rem 0 .9rem;
+    font-weight: 800;
+    font-size: clamp(1.4rem, 3.2vw, 2rem);           /* screen ke hisaab se size */
+    overflow-wrap: anywhere;                         /* lamba title bahar na nikle */
+}
+.ef-hero-meta { display: flex; flex-wrap: wrap; gap: .45rem; }
+
+/* Hero ke andar chips: halke safed */
+.ef-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .25rem .7rem;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, .2);
+    backdrop-filter: blur(2px);
+}
+.ef-chip.ef-over { background: rgba(0, 0, 0, .28); }  /* overdue ho to gehra chip */
+
+/* "Unsaved changes" badge, dhadakta hua dot */
+.ef-dirty {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .2rem .65rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    background: rgba(0, 0, 0, .25);
+}
+.ef-dirty[hidden] { display: none; }                 /* hidden ko display se dabne se bachao */
+.ef-dirty i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fde047;
+    animation: efPulse 1.2s infinite;
+}
+
+/* ---------- 4. FORM CARD ---------- */
+.ef-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--med);                /* default, priority se badlega */
+    border-radius: var(--r);
+    box-shadow: var(--sh);
+    transition: border-color .3s;
+    animation: efUp .5s ease both;
+}
+.ef-card.ef-prio-H { border-top-color: var(--high); }
+.ef-card.ef-prio-M { border-top-color: var(--med); }
+.ef-card.ef-prio-L { border-top-color: var(--low); }
+.ef-card .form-control,
+.ef-card .form-select { border-radius: 10px; }
+.ef-card .form-control:focus,
+.ef-card .form-select:focus {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 .2rem rgba(79, 70, 229, .15);
+}
+.ef-count { color: var(--muted); }
+
+/* ---------- 5. SIDE BOXES ---------- */
+.ef-box {
+    padding: 1.1rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--sh);
+    animation: efUp .55s ease both;
+}
+.ef-box h6 { margin-bottom: .75rem; font-weight: 700; }
+.ef-hint { margin-top: .75rem; font-size: .8rem; color: var(--muted); }
+.ef-hint kbd { padding: .1rem .4rem; border-radius: 6px; background: #f1f5f9; color: var(--ink); }
+.ef-danger {
+    padding: 1rem;
+    border: 1px dashed #fca5a5;
+    border-radius: var(--r);
+    background: #fff5f5;
+    animation: efUp .6s ease both;
+}
+
+/* ---------- 6. DELETE POPUP ---------- */
+.ef-dialog {
+    max-width: min(92vw, 400px);
+    padding: 1.4rem;
+    border: 0;
+    border-radius: var(--r);
+    box-shadow: var(--sh2);
+}
+.ef-dialog::backdrop { background: rgba(15, 23, 42, .5); backdrop-filter: blur(2px); }
+
+/* ---------- 7. ANIMATION ---------- */
+@keyframes efUp {
+    from { opacity: 0; transform: translateY(14px); }   /* shuru: neeche, gayab */
+    to   { opacity: 1; transform: none; }               /* ant: apni jagah */
+}
+@keyframes efPulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .3; }
+}
+
+/* ---------- 8. RESPONSIVE ---------- */
+@media (min-width: 992px) {
+    .ef-side { position: sticky; top: 84px; }        /* laptop pe scroll karte waqt sath rahe */
+}
+@media (max-width: 767.98px) {
+    .ef-hero { padding: 1.2rem; }
+    .ef-actions {                                    /* mobile pe Save bar neeche chipki */
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        padding: .75rem 0;
+        background: #fff;
+        border-top: 1px solid var(--line);
+    }
+}
+
+/* ---------- 9. ACCESSIBILITY ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .ef * { animation: none !important; transition: none !important; }
+}

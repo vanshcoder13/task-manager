@@ -1,0 +1,200 @@
+{% extends 'tasks/base.html' %}
+{% load static %}
+
+{% block title %}Settings | Task Manager{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="{% static 'tasks/css/settings.css' %}?v=4" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+{# data-active-tab: view batata hai kaunsa tab khula dikhe (JS isse padhta hai) #}
+<div class="sx-page" data-active-tab="{{ active_tab }}">
+
+  {# ===== Hero ===== #}
+  <header class="sx-hero">
+    <div class="sx-banner" aria-hidden="true"></div>
+    <div class="sx-hero-body">
+      <div class="sx-hero-top">
+        <div class="sx-avatar" id="sx-avatar" aria-hidden="true">{{ user.username|first|upper }}</div>
+        <div class="sx-hero-text">
+          <h1 class="sx-name" id="sx-name">{{ user.get_full_name|default:user.username }}</h1>
+          <p class="sx-sub"><span id="sx-handle">@{{ user.username }}</span><span id="sx-email">{% if user.email %} &middot; {{ user.email }}{% endif %}</span></p>
+        </div>
+        <span class="sx-greet" id="sx-greet" aria-hidden="true"></span>
+      </div>
+
+      <div class="sx-stats">
+        <div class="sx-stat"><i class="bi bi-calendar2-heart"></i>
+          <div><span class="sx-stat-label">Member since</span><strong class="sx-stat-value">{{ user.date_joined|date:"M Y" }}</strong></div></div>
+        <div class="sx-stat"><i class="bi bi-list-check"></i>
+          <div><span class="sx-stat-label">Tasks created</span><strong class="sx-stat-value" data-count="{{ task_count }}">{{ task_count }}</strong></div></div>
+        <div class="sx-stat"><i class="bi bi-clock-history"></i>
+          <div><span class="sx-stat-label">Last sign in</span><strong class="sx-stat-value">{{ user.last_login|date:"d M, H:i"|default:"Just now" }}</strong></div></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="sx-layout">
+
+    {# ===== Tabs ===== #}
+    <nav class="sx-nav no-anim" id="sx-nav" role="tablist" aria-label="Settings sections">
+      <span class="sx-indicator" id="sx-indicator" aria-hidden="true"></span>
+      <a class="sx-link" role="tab" id="tab-profile" href="#profile" data-tab="profile" aria-controls="profile"><i class="bi bi-person-gear"></i><span>Profile</span></a>
+      <a class="sx-link" role="tab" id="tab-password" href="#password" data-tab="password" aria-controls="password"><i class="bi bi-key"></i><span>Password</span></a>
+      <a class="sx-link" role="tab" id="tab-sessions" href="#sessions" data-tab="sessions" aria-controls="sessions"><i class="bi bi-shield-lock"></i><span>Sessions</span></a>
+      <a class="sx-link" role="tab" id="tab-delete" href="#delete" data-tab="delete" aria-controls="delete"><i class="bi bi-trash3"></i><span>Delete</span></a>
+    </nav>
+
+    <div class="sx-content">
+
+      {# ===== Profile ===== #}
+      <section class="sx-panel" id="profile" data-panel role="tabpanel" aria-labelledby="tab-profile">
+        <div class="sx-head">
+          <span class="sx-badge"><i class="bi bi-person-vcard"></i></span>
+          <div><h2 class="sx-h2">Profile</h2>
+          <p class="sx-note">Your username can be used to sign in. Email is optional; if you add it, you can sign in with it too.</p></div>
+        </div>
+
+        <form method="post" action="{% url 'account_settings' %}#profile" novalidate data-loading>
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="profile">
+
+          {% for error in profile_form.non_field_errors %}<div class="sx-alert" role="alert">{{ error }}</div>{% endfor %}
+
+          <div class="sx-grid">
+            {% for field in profile_form %}
+            <div class="sx-field{% if field.name == 'username' or field.name == 'email' %} sx-field--full{% endif %}">
+              <label for="{{ field.id_for_label }}" class="sx-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.help_text %}<div class="sx-help">{{ field.help_text|safe }}</div>{% endif %}
+              {% for error in field.errors %}<div class="sx-error">{{ error }}</div>{% endfor %}
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="sx-actions">
+            <button type="submit" class="sx-btn sx-btn--primary"><i class="bi bi-check2-circle"></i> Save changes</button>
+          </div>
+        </form>
+      </section>
+
+      {# ===== Password ===== #}
+      <section class="sx-panel" id="password" data-panel role="tabpanel" aria-labelledby="tab-password">
+        <div class="sx-head">
+          <span class="sx-badge"><i class="bi bi-key"></i></span>
+          <div><h2 class="sx-h2">Password</h2>
+          <p class="sx-note">You will stay signed in on this device after changing your password.</p></div>
+        </div>
+
+        <form method="post" action="{% url 'account_settings' %}#password" novalidate data-loading>
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="password">
+
+          {% for error in password_form.non_field_errors %}<div class="sx-alert" role="alert">{{ error }}</div>{% endfor %}
+
+          {% for field in password_form %}
+          <div class="sx-field">
+            <label for="{{ field.id_for_label }}" class="sx-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<div class="sx-help">{{ field.help_text|safe }}</div>{% endif %}
+            {% for error in field.errors %}<div class="sx-error">{{ error }}</div>{% endfor %}
+          </div>
+          {% endfor %}
+
+          <div class="sx-actions">
+            <button type="submit" class="sx-btn sx-btn--primary"><i class="bi bi-shield-check"></i> Change password</button>
+          </div>
+        </form>
+      </section>
+
+      {# ===== Sessions ===== #}
+      <section class="sx-panel" id="sessions" data-panel role="tabpanel" aria-labelledby="tab-sessions">
+        <div class="sx-head">
+          <span class="sx-badge"><i class="bi bi-shield-lock"></i></span>
+          <div><h2 class="sx-h2">Sessions</h2>
+          <p class="sx-note">Signed in somewhere else? End every session of your account with one click.</p></div>
+        </div>
+
+        <div class="sx-info"><span class="sx-dot"></span>
+          <div><strong>This device</strong><span>Active now</span></div></div>
+        <div class="sx-info"><i class="bi bi-hourglass-split"></i>
+          <div><strong>Session expires in</strong>
+          <span id="sx-countdown" data-expires="{{ session_expires|date:'c' }}">{{ session_expires|date:"d M Y, H:i" }}</span></div></div>
+
+        <form method="post" action="{% url 'logout_all' %}" id="form-signout">
+          {% csrf_token %}
+          <div class="sx-actions">
+            <button type="button" class="sx-btn sx-btn--ghost" data-open-modal="dlg-signout"><i class="bi bi-box-arrow-right"></i> Sign out everywhere</button>
+          </div>
+        </form>
+      </section>
+
+      {# ===== Delete account ===== #}
+      <section class="sx-panel sx-panel--danger" id="delete" data-panel role="tabpanel" aria-labelledby="tab-delete">
+        <div class="sx-head">
+          <span class="sx-badge"><i class="bi bi-trash3"></i></span>
+          <div><h2 class="sx-h2">Delete account</h2>
+          <p class="sx-note">This action is permanent and cannot be reversed.</p></div>
+        </div>
+
+        <div class="sx-warn"><i class="bi bi-exclamation-octagon"></i>
+          <div><strong>This is permanent.</strong> Your account and all your tasks ({{ task_count }}) will be deleted forever. This cannot be undone.</div></div>
+
+        <form method="post" action="{% url 'account_settings' %}#delete" id="form-delete" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="delete">
+
+          {% if delete_error %}<div class="sx-alert" role="alert">{{ delete_error }}</div>{% endif %}
+
+          <div class="sx-field">
+            <label for="confirm_password" class="sx-label">Enter your password to confirm</label>
+            <input type="password" name="confirm_password" id="confirm_password" class="form-control" autocomplete="current-password">
+          </div>
+          <div class="sx-field">
+            <label for="confirm_text" class="sx-label">Type <strong>DELETE</strong> to continue</label>
+            <input type="text" id="confirm_text" class="form-control" autocomplete="off" placeholder="DELETE">
+          </div>
+
+          <div class="sx-actions">
+            <button type="button" class="sx-btn sx-btn--danger" id="delete-open" data-open-modal="dlg-delete" disabled><i class="bi bi-trash3"></i> Delete my account</button>
+          </div>
+        </form>
+      </section>
+
+    </div>
+  </div>
+
+  {# ===== Confirm dialogs ===== #}
+  <dialog class="sx-dialog" id="dlg-signout" aria-labelledby="dlg-signout-h">
+    <div class="sx-dialog-body">
+      <div class="sx-dialog-icon"><i class="bi bi-box-arrow-right"></i></div>
+      <h3 id="dlg-signout-h">Sign out everywhere?</h3>
+      <p>You will be signed out of every device, including this one.</p>
+    </div>
+    <div class="sx-dialog-actions">
+      <button type="button" class="sx-btn sx-btn--plain" data-close>Cancel</button>
+      <button type="button" class="sx-btn sx-btn--primary" data-submit-form="form-signout">Yes, sign out</button>
+    </div>
+  </dialog>
+
+  <dialog class="sx-dialog" id="dlg-delete" aria-labelledby="dlg-delete-h">
+    <div class="sx-dialog-body">
+      <div class="sx-dialog-icon"><i class="bi bi-exclamation-triangle"></i></div>
+      <h3 id="dlg-delete-h">Delete account forever?</h3>
+      <p>Your account and all your tasks will be permanently deleted. This cannot be undone.</p>
+    </div>
+    <div class="sx-dialog-actions">
+      <button type="button" class="sx-btn sx-btn--plain" data-close>Cancel</button>
+      <button type="button" class="sx-btn sx-btn--danger" data-submit-form="form-delete">Yes, delete</button>
+    </div>
+  </dialog>
+
+</div>
+
+{# Page ke end mein: HTML load hone ke baad JS chalti hai #}
+<script src="{% static 'tasks/js/settings.js' %}?v=1"></script>
+{% endblock %}

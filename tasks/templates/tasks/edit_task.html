@@ -1,0 +1,148 @@
+{% extends 'tasks/base.html' %}
+{% load static %}   {# load har template mein alag likhna padta hai #}
+
+{% block title %}Edit Task{% endblock %}
+
+{# Is page ki CSS, base.html ke extra_css wali jagah mein #}
+{% block extra_css %}
+<link href="{% static 'tasks/css/edit_task.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="ef">
+
+  {# Breadcrumb: kahan ho, wapas kaise jao #}
+  <div class="ef-crumb"><a href="{% url 'task_list' %}">Tasks</a> / Edit</div>
+
+  {# ========== 1. HERO BANNER: rang priority se, JS live badalti hai ========== #}
+  <section class="ef-hero ef-prio-{{ form.instance.priority }}" id="efHero">
+    <div class="ef-hero-top">
+      <span class="ef-eyebrow">Editing task</span>
+      {# Jab kuch badla ho tab dikhta hai (JS), warna hidden #}
+      <span class="ef-dirty" id="efDirty" hidden><i></i> Unsaved changes</span>
+    </div>
+
+    <h1 id="efHeroTitle">{{ form.instance.title|default:"Untitled task" }}</h1>
+
+    <div class="ef-hero-meta">
+      <span class="ef-chip"><i class="bi bi-flag-fill"></i> <span id="efHeroPrio">{{ form.instance.get_priority_display }}</span></span>
+      <span class="ef-chip"><i class="bi bi-circle-half"></i> <span id="efHeroStatus">{{ form.instance.get_status_display }}</span></span>
+      <span class="ef-chip"><i class="bi bi-calendar3"></i> {{ form.instance.deadline|date:"d M Y, h:i A" }}</span>
+      {# Live countdown: JS bharti hai (Due in ... / Overdue by ...) #}
+      <span class="ef-chip" id="efDueChip"><i class="bi bi-hourglass-split"></i> <span id="efHeroDue">...</span></span>
+    </div>
+  </section>
+
+  <div class="row g-4">
+
+    {# ========== 2. LEFT: FORM CARD (mobile pe poori chaudai, laptop pe 8/12) ========== #}
+    <div class="col-12 col-lg-8">
+      <div class="ef-card ef-prio-{{ form.instance.priority }}" id="efCard">
+        <div class="p-3 p-md-4">
+
+          {# data-lock-submit: save pe button lock (main.js) | data-warn-unsaved: bina save kiye jaane pe browser warning (main.js) #}
+          <form method="POST" id="efForm" data-lock-submit data-warn-unsaved>
+            {% csrf_token %}
+
+            {# Un errors ke liye jo kisi ek field ke nahi hote #}
+            {% for error in form.non_field_errors %}
+              <div class="alert alert-danger">{{ error }}</div>
+            {% endfor %}
+
+            <div class="row g-3">
+
+              {# Title + letter counter #}
+              <div class="col-12">
+                <div class="d-flex justify-content-between">
+                  <label class="form-label" for="{{ form.title.id_for_label }}">Title</label>
+                  <small class="ef-count" id="efCount">0/200</small>
+                </div>
+                {{ form.title }}
+                {% for error in form.title.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              {# Description (optional) #}
+              <div class="col-12">
+                <label class="form-label" for="{{ form.description.id_for_label }}">Description <span class="text-muted">(optional)</span></label>
+                {{ form.description }}
+                {% for error in form.description.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              {# Deadline: mobile pe poori, tablet/laptop pe aadhi #}
+              <div class="col-12 col-md-6">
+                <label class="form-label" for="{{ form.deadline.id_for_label }}">Deadline</label>
+                {{ form.deadline }}
+                {% for error in form.deadline.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+
+              {# Priority aur Status: mobile pe bhi side-by-side (col-6) #}
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="{{ form.priority.id_for_label }}">Priority</label>
+                {{ form.priority }}
+                {% for error in form.priority.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label" for="{{ form.status.id_for_label }}">Status</label>
+                {{ form.status }}
+                {% for error in form.status.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+              </div>
+            </div>
+
+            {# Save/Cancel: mobile pe neeche chipki bar (CSS .ef-actions) #}
+            <div class="ef-actions d-grid d-sm-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle"></i> Update Task</button>
+              <a class="btn btn-outline-secondary" href="{% url 'task_list' %}">Cancel</a>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+    {# ========== 3. RIGHT: ACTIONS AUR DANGER ZONE (mobile pe form ke neeche) ========== #}
+    <div class="col-12 col-lg-4">
+      <div class="ef-side">
+
+        <div class="ef-box mb-3">
+          <h6><i class="bi bi-lightning-charge text-warning"></i> Quick actions</h6>
+          <div class="d-grid gap-2">
+            {# Status ko Completed kar deta hai (save Update dabane pe hota hai) #}
+            <button type="button" class="btn btn-outline-success" id="efDone"><i class="bi bi-check2-all"></i> Mark as completed</button>
+            {# Form ko page khulte waqt ki values pe wapas #}
+            <button type="button" class="btn btn-outline-secondary" id="efReset"><i class="bi bi-arrow-counterclockwise"></i> Reset changes</button>
+          </div>
+          <p class="ef-hint mb-0">Tip: <kbd>Ctrl</kbd> + <kbd>S</kbd> to save</p>
+        </div>
+
+        <div class="ef-danger">
+          <h6 class="text-danger fw-bold"><i class="bi bi-exclamation-triangle"></i> Danger zone</h6>
+          <p class="small text-muted">Deleting a task cannot be undone.</p>
+          <button type="button" class="btn btn-outline-danger w-100" id="efDelBtn"><i class="bi bi-trash"></i> Delete this task</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  {# ========== 4. DELETE POPUP: HTML ka built-in <dialog>. POST + CSRF se delete hota hai ========== #}
+  {# Dialog .ef ke andar rakha hai, taaki CSS variables milte rahein #}
+  <dialog class="ef-dialog" id="efDialog">
+    <form method="POST" id="efDelForm" action="{% url 'delete_task' id=form.instance.id %}">
+      {% csrf_token %}
+      <h5 class="fw-bold"><i class="bi bi-exclamation-triangle text-danger"></i> Delete task?</h5>
+      <p class="text-muted"><b>{{ form.instance.title }}</b> will be removed permanently.</p>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" id="efCancel">Cancel</button>
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+      </div>
+    </form>
+  </dialog>
+
+</div>{# /.ef #}
+{% endblock %}
+
+{# Is page ki JS, base.html ke extra_js wali jagah mein (main.js ke baad load hoti hai) #}
+{% block extra_js %}
+<script src="{% static 'tasks/js/edit_task.js' %}"></script>
+{% endblock %}

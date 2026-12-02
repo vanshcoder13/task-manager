@@ -1,0 +1,111 @@
+{% extends 'tasks/base.html' %}
+{% load static %}
+
+{% block title %}Create account | Task Manager{% endblock %}
+
+{# Register ka apna CSS (prefix rg-) aur font #}
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="{% static 'tasks/css/register.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="rg-page">
+  <div class="rg-wrap">
+
+    {# Left: heading + 3 baatein jo app sach mein karta hai (sirf laptop par) #}
+    <section>
+      <h1 class="rg-title">Start with your first task.</h1>
+      <p class="rg-lead">Create an account, then add tasks with a deadline and a priority.</p>
+      <ul class="rg-points d-none d-lg-block">
+        <li><i class="bi bi-calendar-event"></i> Deadline on every task</li>
+        <li><i class="bi bi-flag-fill"></i> High, Medium or Low priority</li>
+        <li><i class="bi bi-search"></i> Search and filter your list</li>
+      </ul>
+    </section>
+
+    {# Right: signup form #}
+    <section class="rg-card">
+      <h2 class="rg-card-title">Create account</h2>
+
+      <form method="POST" action="{% url 'signup' %}">
+        {% csrf_token %}
+
+        {# Form-level errors #}
+        {% if form.non_field_errors %}
+          <div class="rg-error" role="alert">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        {# Username: galti ke baad bhara rehta hai #}
+        <div class="mb-3">
+          <label for="id_username" class="rg-label">Username</label>
+          <div class="input-group rg-field">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input type="text" name="username" id="id_username" class="form-control"
+                   value="{{ form.username.value|default:'' }}"
+                   autocomplete="username" autofocus required>
+          </div>
+          {% for error in form.username.errors %}<div class="rg-field-error">{{ error }}</div>{% endfor %}
+        </div>
+
+              {# Email: optional, galti ke baad bhara rehta hai #}
+        <div class="mb-3">
+          <label for="id_email" class="rg-label">Email address <span class="rg-optional">(optional)</span></label>
+          <div class="input-group rg-field">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input type="email" name="email" id="id_email" class="form-control"
+                   value="{{ form.email.value|default:'' }}"
+                   autocomplete="email">
+          </div>
+          <div class="rg-hint">Add it if you also want to sign in with your email.</div>
+          {% for error in form.email.errors %}<div class="rg-field-error">{{ error }}</div>{% endfor %}
+        </div>
+        
+        {# Password 1: kabhi dobara bhara nahi jata. Eye button register.js chalata hai #}
+        <div class="mb-3">
+          <label for="id_password1" class="rg-label">Password</label>
+          <div class="input-group rg-field">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" name="password1" id="id_password1" class="form-control"
+                   autocomplete="new-password" required>
+            <button type="button" class="rg-toggle" data-target="id_password1" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          {% for error in form.password1.errors %}<div class="rg-field-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        {# Password 2 (confirm) #}
+        <div class="mb-4">
+          <label for="id_password2" class="rg-label">Confirm password</label>
+          <div class="input-group rg-field">
+            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" name="password2" id="id_password2" class="form-control"
+                   autocomplete="new-password" required>
+            <button type="button" class="rg-toggle" data-target="id_password2" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          {% for error in form.password2.errors %}<div class="rg-field-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <button type="submit" class="rg-btn">
+          <i class="bi bi-person-plus-fill"></i> Create account
+        </button>
+      </form>
+
+      <p class="rg-switch">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+    </section>
+
+  </div>
+</div>
+{% endblock %}
+
+{# Register ki apni JS (sirf password show/hide) #}
+{% block extra_js %}
+<script src="{% static 'tasks/js/register.js' %}"></script>
+{% endblock %}

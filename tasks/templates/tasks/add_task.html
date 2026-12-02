@@ -1,0 +1,213 @@
+{% extends 'tasks/base.html' %}
+{% load static %}   {# load har template mein alag likhna padta hai #}
+
+{% block title %}Add Task | Task Manager{% endblock %}
+
+{# Is page ki CSS, base.html ke extra_css wali jagah mein #}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'tasks/css/add_task.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="at-viewport">
+
+  {# ========== 1. BREADCRUMB: kahan ho, wapas kaise jao ========== #}
+  <nav class="at-breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'home' %}"><i class="bi bi-house-door"></i> Home</a>
+    <span class="at-sep" aria-hidden="true">/</span>
+    <a href="{% url 'task_list' %}">Tasks</a>
+    <span class="at-sep" aria-hidden="true">/</span>
+    {# text-body: theme ke hisaab se rang badalta hai (text-dark dark mode mein kala hi rehta tha) #}
+    <span class="text-body fw-bold" aria-current="page">New Task</span>
+  </nav>
+
+  {# ========== 2. HERO ========== #}
+  <section class="at-hero">
+    <div class="at-hero-meta">
+      <i class="bi bi-plus-square-dotted"></i> New task
+    </div>
+    <h1 class="at-hero-title">Add New Task</h1>
+    <p class="text-light opacity-75 mb-0 small">
+      Write what needs to be done, when it is due, and how important it is.
+    </p>
+
+    <div class="at-hero-pills">
+      <span class="at-pill-item"><i class="bi bi-shield-check text-success"></i> Secure form</span>
+      <span class="at-pill-item"><i class="bi bi-lightning-charge text-warning"></i> Live preview</span>
+      <span class="at-pill-item"><i class="bi bi-keyboard"></i> Ctrl + Enter to save</span>
+    </div>
+  </section>
+
+  {# ========== 3. DO COLUMN LAYOUT ========== #}
+  <div class="row g-4 align-items-start">
+
+    {# ----- LEFT: form (mobile pe 12 columns, laptop pe 7) ----- #}
+    <div class="col-12 col-lg-7">
+      <div class="at-card">
+
+        {# data-lock-submit: double click rokta hai | data-warn-unsaved: bina save kiye jaane pe warning (main.js) #}
+        {# novalidate hata diya: browser khud "ye field zaroori hai" turant dikhata hai #}
+        <form method="POST" id="atCreationForm" data-lock-submit data-warn-unsaved>
+          {% csrf_token %}
+
+          {# Un errors ke liye jo kisi ek field ke nahi hote #}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger mb-4 shadow-sm" role="alert">
+              {% for error in form.non_field_errors %}
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-exclamation-octagon-fill me-2 fs-5 flex-shrink-0"></i>
+                  <div>{{ error }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="row g-3">
+
+            {# FIELD 1: TITLE + counter + meter #}
+            <div class="col-12">
+              <div class="at-label-row">
+                <label for="{{ form.title.id_for_label }}" class="at-field-label">
+                  Task Title <span class="text-danger">*</span>
+                </label>
+                <span class="at-char-stat" id="atCharCount" aria-live="polite">0 / 200</span>
+              </div>
+              {{ form.title }}
+              <div class="at-meter-track" aria-hidden="true">
+                <div class="at-meter-fill" id="atCharMeterBar"></div>
+              </div>
+              {% for error in form.title.errors %}
+                <div class="text-danger small mt-1 fw-semibold"><i class="bi bi-x-circle me-1"></i> {{ error }}</div>
+              {% endfor %}
+            </div>
+
+            {# FIELD 2: DESCRIPTION (optional) #}
+            <div class="col-12">
+              <div class="at-label-row">
+                <label for="{{ form.description.id_for_label }}" class="at-field-label">
+                  Description <span class="text-muted fw-normal">(optional)</span>
+                </label>
+              </div>
+              {{ form.description }}
+              {% for error in form.description.errors %}
+                <div class="text-danger small mt-1 fw-semibold"><i class="bi bi-x-circle me-1"></i> {{ error }}</div>
+              {% endfor %}
+            </div>
+
+            {# FIELD 3: DEADLINE + quick chips #}
+            <div class="col-12">
+              <div class="at-label-row">
+                <label for="{{ form.deadline.id_for_label }}" class="at-field-label">
+                  Deadline <span class="text-danger">*</span>
+                </label>
+              </div>
+              {{ form.deadline }}
+
+              {# Chips: data-preset se JS pehchanti hai (onclick nahi, taaki template mein inline script na rahe) #}
+              <div class="at-chip-belt" role="group" aria-label="Quick deadline presets">
+                <button type="button" class="at-time-chip" data-preset="today_evening">
+                  <i class="bi bi-sunset"></i> Today 6:00 PM
+                </button>
+                <button type="button" class="at-time-chip" data-preset="tomorrow_morning">
+                  <i class="bi bi-sunrise"></i> Tomorrow 9:00 AM
+                </button>
+                <button type="button" class="at-time-chip" data-preset="in_48_hours">
+                  <i class="bi bi-clock-history"></i> In 48 Hrs
+                </button>
+                <button type="button" class="at-time-chip" data-preset="next_week">
+                  <i class="bi bi-calendar-week"></i> In 7 Days
+                </button>
+              </div>
+
+              {% for error in form.deadline.errors %}
+                <div class="text-danger small mt-1 fw-semibold"><i class="bi bi-x-circle me-1"></i> {{ error }}</div>
+              {% endfor %}
+            </div>
+
+            {# FIELD 4: PRIORITY #}
+            <div class="col-12 col-sm-6">
+              <div class="at-label-row">
+                <label for="{{ form.priority.id_for_label }}" class="at-field-label">Priority</label>
+              </div>
+              {{ form.priority }}
+              {% for error in form.priority.errors %}
+                <div class="text-danger small mt-1 fw-semibold"><i class="bi bi-x-circle me-1"></i> {{ error }}</div>
+              {% endfor %}
+            </div>
+
+            {# FIELD 5: STATUS #}
+            <div class="col-12 col-sm-6">
+              <div class="at-label-row">
+                <label for="{{ form.status.id_for_label }}" class="at-field-label">Status</label>
+              </div>
+              {{ form.status }}
+              {% for error in form.status.errors %}
+                <div class="text-danger small mt-1 fw-semibold"><i class="bi bi-x-circle me-1"></i> {{ error }}</div>
+              {% endfor %}
+            </div>
+
+          </div>
+
+          {# Save / Cancel #}
+          <div class="at-action-strip">
+            <button type="submit" class="at-btn-submit" id="atSubmitBtn">
+              <i class="bi bi-cloud-arrow-up-fill"></i> Save Task
+            </button>
+            <a href="{% url 'task_list' %}" class="btn btn-outline-secondary px-4 py-2 fw-semibold">Cancel</a>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+    {# ----- RIGHT: live preview (mobile pe form ke neeche, laptop pe 5 columns) ----- #}
+    <div class="col-12 col-lg-5">
+      <div class="at-preview-wrapper">
+
+        <div class="at-live-card">
+          <div class="at-live-card-header">
+            <span class="at-live-indicator">
+              <span class="at-pulse-dot" aria-hidden="true"></span> Live preview
+            </span>
+            <span class="badge bg-dark px-2 py-1" id="pvStatus">Pending</span>
+          </div>
+
+          <div class="at-live-card-body">
+            {# Priority badge: JS class badalke rang deti hai (prio-pill-H/M/L) #}
+            <div class="at-prio-badge prio-pill-M" id="pvPrio">
+              <i class="bi bi-flag-fill"></i> Medium Priority
+            </div>
+
+            <h4 class="at-live-title" id="pvTitle">Untitled task</h4>
+
+            <p class="at-live-desc" id="pvDesc">Your description will appear here as you type.</p>
+
+            <div class="at-live-card-footer">
+              <span id="pvDeadline"><i class="bi bi-calendar2-event me-1"></i> No deadline set</span>
+              {# Username Django escape karke dikhata hai; login se pehle "You" #}
+              <span><i class="bi bi-person-check-fill text-success me-1"></i> Assigned: {{ request.user.username|default:"You" }}</span>
+            </div>
+          </div>
+        </div>
+
+        {# Tips panel (pehle wala developer-note panel hata ke user ke kaam ki baat) #}
+        <div class="at-info-panel shadow-sm">
+          <div class="at-info-panel-title">
+            <i class="bi bi-lightbulb text-warning"></i> Quick tips
+          </div>
+          <p class="at-info-panel-text">
+            Start the title with an action word, like Finish or Submit. Use High priority only for what must be done first.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{# Is page ki JS, base.html ke extra_js wali jagah mein (main.js ke baad load hoti hai) #}
+{% block extra_js %}
+<script src="{% static 'tasks/js/add_task.js' %}"></script>
+{% endblock %}

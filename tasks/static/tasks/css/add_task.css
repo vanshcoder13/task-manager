@@ -1,0 +1,399 @@
+/* =====================================================================
+   add_task.css - Add Task page ki styling (fixed + optimized)
+   Sections: 1 Theme | 2 Layout | 3 Breadcrumb | 4 Hero | 5 Form card
+             6 Inputs | 7 Meter | 8 Chips | 9 Buttons | 10 Preview card
+             11 Priority badge | 12 Info panel | 13 Responsive
+             14 Accessibility
+   ===================================================================== */
+
+/* ---------- 1. THEME: variables sirf .at-viewport ke andar (baaki pages pe leak nahi) ---------- */
+.at-viewport {
+  --at-primary: #2563eb;
+  --at-primary-hover: #1d4ed8;
+  --at-surface: #ffffff;
+  --at-surface-subtle: #f8fafc;
+  --at-input-bg: #ffffff;
+  --at-border: #e2e8f0;
+  --at-border-focus: #3b82f6;
+  --at-sep: #cbd5e1;
+  --at-text-heading: #0f172a;
+  --at-text-body: #334155;
+  --at-text-muted: #64748b;
+
+  /* Priority colours: High / Medium / Low */
+  --prio-h-base: #dc2626; --prio-h-bg: #fef2f2; --prio-h-border: #fca5a5;
+  --prio-m-base: #d97706; --prio-m-bg: #fffbeb; --prio-m-border: #fcd34d;
+  --prio-l-base: #16a34a; --prio-l-bg: #f0fdf4; --prio-l-border: #86efac;
+
+  /* Shadows */
+  --at-shadow-sm: 0 1px 3px rgba(0, 0, 0, .05), 0 1px 2px rgba(0, 0, 0, .03);
+  --at-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, .07), 0 2px 4px -1px rgba(0, 0, 0, .04);
+  --at-shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, .08), 0 10px 10px -5px rgba(15, 23, 42, .03);
+  --at-shadow-glow: 0 0 20px -3px rgba(37, 99, 235, .25);
+
+  /* Radius aur speed */
+  --at-radius-md: .75rem;
+  --at-radius-lg: 1.25rem;
+  --at-radius-pill: 9999px;
+  --at-fast: 150ms cubic-bezier(.4, 0, .2, 1);
+  --at-smooth: 250ms cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Dark theme: Bootstrap 5.3 <html data-bs-theme="dark"> lagata hai */
+[data-bs-theme="dark"] .at-viewport {
+  --at-primary: #3b82f6;
+  --at-primary-hover: #2563eb;
+  --at-surface: #1b2433;
+  --at-surface-subtle: #243044;
+  --at-input-bg: #0f172a;
+  --at-border: #334155;
+  --at-border-focus: #60a5fa;
+  --at-sep: #475569;
+  --at-text-heading: #f1f5f9;
+  --at-text-body: #cbd5e1;
+  --at-text-muted: #94a3b8;
+
+  --prio-h-base: #f87171; --prio-h-bg: rgba(220, 38, 38, .15); --prio-h-border: rgba(248, 113, 113, .4);
+  --prio-m-base: #fbbf24; --prio-m-bg: rgba(217, 119, 6, .15); --prio-m-border: rgba(251, 191, 36, .4);
+  --prio-l-base: #4ade80; --prio-l-bg: rgba(22, 163, 74, .15); --prio-l-border: rgba(74, 222, 128, .4);
+
+  --at-shadow-sm: 0 1px 3px rgba(0, 0, 0, .4);
+  --at-shadow-md: 0 4px 10px rgba(0, 0, 0, .4);
+  --at-shadow-xl: 0 20px 30px rgba(0, 0, 0, .45);
+  color-scheme: dark;       /* date picker icon, dropdown jaise native controls bhi dark ho jate hain */
+}
+
+/* ---------- 2. LAYOUT WRAPPER ---------- */
+.at-viewport {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 1.25rem .75rem 3.5rem;
+}
+
+/* ---------- 3. BREADCRUMB ---------- */
+.at-breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-bottom: 1.5rem;
+  font-size: .85rem;
+  color: var(--at-text-muted);
+}
+.at-breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-weight: 500;
+  color: var(--at-text-muted);
+  text-decoration: none;
+  transition: color var(--at-fast);
+}
+.at-breadcrumbs a:hover { color: var(--at-primary); }
+.at-breadcrumbs .at-sep { color: var(--at-sep); }
+
+/* ---------- 4. HERO BANNER (dono themes mein dark hi rehta hai) ---------- */
+.at-hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 2rem;
+  padding: 1.75rem 1.25rem;
+  border-radius: var(--at-radius-lg);
+  border: 1px solid rgba(255, 255, 255, .08);
+  color: #fff;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  box-shadow: var(--at-shadow-xl);
+}
+/* Kone mein halka neela glow */
+.at-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, .35) 0%, rgba(37, 99, 235, 0) 70%);
+  pointer-events: none;
+}
+/* FIX: glow positioned hai, to text ke upar paint hota tha. Content ko upar laya */
+.at-hero > * { position: relative; z-index: 1; }
+
+.at-hero-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .75rem;
+  padding: .3rem .75rem;
+  border-radius: var(--at-radius-pill);
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(255, 255, 255, .08);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  backdrop-filter: blur(10px);
+}
+.at-hero-title {
+  margin-bottom: .75rem;
+  font-size: clamp(1.4rem, 2.5vw, 2.25rem);          /* screen ke hisaab se size */
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.at-hero-pills { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+.at-pill-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .25rem .65rem;
+  border-radius: var(--at-radius-pill);
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .06);
+  font-size: .785rem;
+  color: #cbd5e1;
+}
+
+/* ---------- 5. FORM CARD ---------- */
+.at-card {
+  padding: 1.25rem;
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-lg);
+  box-shadow: var(--at-shadow-sm);
+  transition: box-shadow var(--at-smooth), border-color var(--at-smooth);
+}
+.at-card:focus-within { box-shadow: var(--at-shadow-md); }   /* andar kuch type karte waqt halki parchhai */
+
+/* ---------- 6. LABELS AUR INPUTS ---------- */
+.at-label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem; }
+.at-field-label { font-size: .875rem; font-weight: 600; color: var(--at-text-heading); }
+.at-char-stat { font-size: .75rem; font-weight: 600; color: var(--at-text-muted); }
+
+.at-card .form-control,
+.at-card .form-select {
+  padding: .7rem .95rem;
+  font-size: .935rem;
+  color: var(--at-text-heading);
+  background-color: var(--at-input-bg);
+  border: 1.5px solid var(--at-border);
+  border-radius: var(--at-radius-md);
+  transition: border-color var(--at-fast), box-shadow var(--at-fast);
+}
+.at-card .form-control::placeholder { color: var(--at-text-muted); }
+.at-card .form-control:focus,
+.at-card .form-select:focus {
+  outline: none;
+  border-color: var(--at-border-focus);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, .18);
+}
+/* User ne galat bhara ho to laal border (naye browsers mein, purane mein ye line ignore ho jati hai) */
+.at-card .form-control:user-invalid,
+.at-card .form-select:user-invalid { border-color: #dc2626; }
+
+/* ---------- 7. CHARACTER METER ---------- */
+.at-meter-track {
+  height: 4px;
+  width: 100%;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--at-border);
+}
+.at-meter-fill {
+  height: 100%;
+  width: 0;
+  background-color: #10b981;                         /* JS width aur rang badalti hai */
+  transition: width 150ms linear, background-color 200ms ease;
+}
+
+/* ---------- 8. QUICK DEADLINE CHIPS ---------- */
+.at-chip-belt { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
+.at-time-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .35rem .75rem;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--at-text-body);
+  background: var(--at-surface-subtle);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-pill);
+  cursor: pointer;
+  transition: background-color var(--at-fast), border-color var(--at-fast), color var(--at-fast), transform var(--at-fast);
+}
+.at-time-chip:active { transform: translateY(0); }
+
+/* ---------- 9. ACTION BUTTONS ---------- */
+.at-action-strip {
+  display: flex;
+  flex-direction: column;                            /* mobile: buttons upar-neeche, poori chaudai */
+  gap: .75rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--at-border);
+}
+.at-btn-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .75rem 1.6rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--at-primary);
+  border: 1px solid var(--at-primary);
+  border-radius: var(--at-radius-md);
+  box-shadow: 0 2px 4px rgba(37, 99, 235, .2);
+  transition: background-color var(--at-fast), border-color var(--at-fast), box-shadow var(--at-fast);
+}
+.at-btn-submit:hover {
+  color: #fff;
+  background: var(--at-primary-hover);
+  border-color: var(--at-primary-hover);
+  box-shadow: var(--at-shadow-glow);
+}
+/* main.js save pe button disable karti hai ("Saving..."): uska look */
+.at-btn-submit:disabled { opacity: .65; cursor: not-allowed; box-shadow: none; }
+
+/* ---------- 10. LIVE PREVIEW CARD ---------- */
+.at-live-card {
+  overflow: hidden;
+  background: var(--at-surface);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-lg);
+  box-shadow: var(--at-shadow-md);
+  transition: transform var(--at-smooth), box-shadow var(--at-smooth);
+}
+.at-live-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .85rem 1.25rem;
+  background: var(--at-surface-subtle);
+  border-bottom: 1px solid var(--at-border);
+}
+.at-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .725rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--at-text-muted);
+}
+.at-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, .7);
+  animation: at-pulse 1.8s infinite cubic-bezier(.66, 0, 0, 1);
+}
+@keyframes at-pulse { to { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); } }
+
+.at-live-card-body { padding: 1.5rem 1.25rem; }
+.at-live-title {
+  margin-bottom: .5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--at-text-heading);
+  overflow-wrap: anywhere;                           /* lamba title card se bahar na nikle */
+}
+.at-live-desc {
+  min-height: 48px;
+  margin-bottom: 1.5rem;
+  font-size: .875rem;
+  line-height: 1.55;
+  color: var(--at-text-muted);
+  overflow-wrap: anywhere;
+}
+.at-live-card-footer {
+  display: flex;
+  flex-wrap: wrap;                                   /* chhote screen pe deadline aur "Assigned" upar-neeche aa jayein */
+  justify-content: space-between;
+  align-items: center;
+  gap: .4rem .75rem;
+  padding-top: .85rem;
+  font-size: .8rem;
+  color: var(--at-text-muted);
+  border-top: 1px dashed var(--at-border);
+}
+
+/* ---------- 11. PRIORITY BADGE (JS class badalti hai: prio-pill-H/M/L) ---------- */
+.at-prio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin-bottom: 1rem;
+  padding: .3rem .75rem;
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-radius: var(--at-radius-pill);
+}
+.prio-pill-H { color: var(--prio-h-base); background: var(--prio-h-bg); border: 1px solid var(--prio-h-border); }
+.prio-pill-M { color: var(--prio-m-base); background: var(--prio-m-bg); border: 1px solid var(--prio-m-border); }
+.prio-pill-L { color: var(--prio-l-base); background: var(--prio-l-bg); border: 1px solid var(--prio-l-border); }
+
+/* ---------- 12. TIPS PANEL ---------- */
+.at-info-panel {
+  margin-top: 1rem;
+  padding: 1rem 1.2rem;
+  background: var(--at-surface-subtle);
+  border: 1px solid var(--at-border);
+  border-radius: var(--at-radius-md);
+}
+.at-info-panel-title {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: .35rem;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--at-text-heading);
+}
+.at-info-panel-text { margin: 0; font-size: .775rem; line-height: 1.45; color: var(--at-text-muted); }
+
+/* ---------- 13. RESPONSIVE ---------- */
+@media (min-width: 576px) {
+  .at-action-strip { flex-direction: row; align-items: center; }   /* tablet+: buttons ek line mein */
+}
+@media (min-width: 768px) {
+  .at-viewport { padding: 2rem 1.5rem 5rem; }
+  .at-hero { padding: 2.5rem 2.25rem; }
+  .at-card { padding: 2.25rem; }
+}
+/* Preview card sirf laptop pe sath chale. Mobile pe ye form ke neeche aata hai, wahan sticky ki zarurat nahi */
+@media (min-width: 992px) {
+  .at-preview-wrapper { position: sticky; top: 5.5rem; }           /* 5.5rem: sticky navbar ke neeche rahe */
+}
+/* Hover effects sirf mouse wale device pe (touch pe hover atak jata hai) */
+@media (hover: hover) {
+  .at-time-chip:hover {
+    color: #fff;
+    background: var(--at-primary);
+    border-color: var(--at-primary);
+    transform: translateY(-1px);
+  }
+  .at-live-card:hover { transform: translateY(-2px); box-shadow: var(--at-shadow-xl); }
+}
+
+/* ---------- 14. ACCESSIBILITY ---------- */
+/* Keyboard se chalne wale ko dikhe ki focus kahan hai */
+.at-time-chip:focus-visible,
+.at-btn-submit:focus-visible {
+  outline: 3px solid var(--at-border-focus);
+  outline-offset: 2px;
+}
+/* Jinhone device mein animation band rakhi hai */
+@media (prefers-reduced-motion: reduce) {
+  .at-viewport *, .at-viewport *::before, .at-viewport *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

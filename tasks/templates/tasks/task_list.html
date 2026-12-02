@@ -1,0 +1,187 @@
+{% extends 'tasks/base.html' %}
+{% load static %}   {# load har template mein alag likhna padta hai, extends se inherit nahi hota #}
+
+{% block title %}My Tasks{% endblock %}
+
+{# Is page ki CSS, base.html ke extra_css wali jagah mein #}
+{% block extra_css %}
+<link href="{% static 'tasks/css/task_list.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+
+{# Progress %: completed / total * 100. total 0 ho to 0 aata hai, crash nahi #}
+{% widthratio completed total 100 as pct %}
+
+{# .tl wrapper: page ke saare hisse (floating buttons aur popup bhi) iske andar, taaki CSS variables mile #}
+<div class="tl" id="tl" data-add-url="{% url 'add_task' %}">
+
+  {# ========== 1. HERO: greeting (JS se), date, progress ring ========== #}
+  <section class="tl-hero">
+    <div>
+      <h1 id="tlGreet">Hello</h1>
+      <p id="tlDate">Plan, track and finish your work on time.</p>
+    </div>
+    <div class="tl-ring" style="--p:{{ pct }}" title="{{ completed }} of {{ total }} done">
+      <span>{{ pct }}%</span>
+    </div>
+  </section>
+
+  {# ========== 2. STAT TILES: numbers JS se ginte hain (data-count) ========== #}
+  <section class="tl-stats">
+    <a class="tl-stat" href="{% url 'task_list' %}">
+      <i class="bi bi-collection i-all"></i>
+      <div><b data-count="{{ total }}">{{ total }}</b><small>Total</small></div>
+    </a>
+    <a class="tl-stat" href="?status=P">
+      <i class="bi bi-hourglass-split i-pen"></i>
+      <div><b data-count="{{ pending }}">{{ pending }}</b><small>Pending</small></div>
+    </a>
+    <a class="tl-stat" href="?status=C">
+      <i class="bi bi-check2-circle i-don"></i>
+      <div><b data-count="{{ completed }}">{{ completed }}</b><small>Completed</small></div>
+    </a>
+    {# Overdue tile: click se sirf overdue tasks dikhte hain (reload ke bina, JS) #}
+    <button type="button" class="tl-stat" id="tlOverTile">
+      <i class="bi bi-exclamation-triangle i-ove"></i>
+      <div><b data-count="{{ overdue }}">{{ overdue }}</b><small>Overdue</small></div>
+    </button>
+  </section>
+
+  {# ========== 3. SERVER FILTER: GET form, URL mein ?q=&status=&priority= ========== #}
+  <form method="GET" class="tl-box">
+    <div class="row g-2">
+      <div class="col-12 col-md-5">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search in database...">
+      </div>
+      <div class="col-6 col-md-2">
+        <select name="status" class="form-select">
+          <option value="">All status</option>
+          <option value="P" {% if selected_status == 'P' %}selected{% endif %}>Pending</option>
+          <option value="C" {% if selected_status == 'C' %}selected{% endif %}>Completed</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <select name="priority" class="form-select">
+          <option value="">All priority</option>
+          <option value="H" {% if selected_priority == 'H' %}selected{% endif %}>High</option>
+          <option value="M" {% if selected_priority == 'M' %}selected{% endif %}>Medium</option>
+          <option value="L" {% if selected_priority == 'L' %}selected{% endif %}>Low</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-3 d-flex gap-2">
+        <button class="btn btn-primary flex-fill" type="submit"><i class="bi bi-funnel"></i> Filter</button>
+        <a class="btn btn-outline-secondary" href="{% url 'task_list' %}">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  {# ========== 4. QUICK BAR: instant find, sort, view toggle (browser mein, reload nahi) ========== #}
+  <div class="tl-quick">
+    <span class="count" aria-live="polite">Showing <b id="tlShown">{{ tasks|length }}</b> of {{ tasks|length }}</span>
+    <input id="tlFind" class="form-control form-control-sm tl-find" placeholder="Quick find ( / )">
+    <select id="tlSort" class="form-select form-select-sm tl-sortsel">
+      <option value="default">Default order</option>
+      <option value="soon">Deadline: soonest</option>
+      <option value="late">Deadline: latest</option>
+      <option value="prio">Priority: high first</option>
+      <option value="az">Title: A to Z</option>
+    </select>
+    <button type="button" class="btn btn-sm btn-outline-danger" id="tlOver" aria-pressed="false">
+      <i class="bi bi-exclamation-circle"></i> Overdue only
+    </button>
+    <div class="tl-seg">
+      <button type="button" id="tlList" class="on" aria-label="List view"><i class="bi bi-list-ul"></i></button>
+      <button type="button" id="tlGrid" aria-label="Grid view"><i class="bi bi-grid"></i></button>
+    </div>
+  </div>
+
+  {# ========== 5. TASK ROWS ========== #}
+  <div class="tl-stack" id="tlStack">
+    {% for task in tasks %}
+    {# data-* attributes: JS inhe sort/find ke liye padhti hai #}
+    <article class="tl-item prio-{{ task.priority }}{% if task.status == 'P' and task.deadline < now %} overdue{% endif %}{% if task.status == 'C' %} done{% endif %}"
+             style="--i:{{ forloop.counter0 }}"
+             data-idx="{{ forloop.counter }}"
+             data-title="{{ task.title|lower }}"
+             data-desc="{{ task.description|lower }}"
+             data-deadline="{{ task.deadline|date:'U' }}"
+             data-prio="{% if task.priority == 'H' %}3{% elif task.priority == 'M' %}2{% else %}1{% endif %}"
+             data-overdue="{% if task.status == 'P' and task.deadline < now %}1{% else %}0{% endif %}">
+
+      {# Left: done ho to tick, nahi to khali gol #}
+      <div class="tl-tick">
+        {% if task.status == 'C' %}<i class="bi bi-check-circle-fill"></i>{% else %}<i class="bi bi-circle"></i>{% endif %}
+      </div>
+
+      {# Middle: title, description, chips #}
+      <div>
+        <h3>{{ task.title }}</h3>
+        <p>{{ task.description|default:"No description"|truncatewords:22 }}</p>
+        <div class="tl-meta">
+          <span class="tl-chip c-{{ task.priority }}"><i class="bi bi-flag-fill"></i> {{ task.get_priority_display }}</span>
+
+          {# Deadline ka live text: Completed / Overdue / Due in ... #}
+          {% if task.status == 'C' %}
+            <span class="tl-chip c-done"><i class="bi bi-check2"></i> Completed</span>
+          {% elif task.deadline < now %}
+            <span class="tl-chip c-over"><i class="bi bi-exclamation-circle"></i> Overdue by {{ task.deadline|timesince }}</span>
+          {% else %}
+            <span class="tl-chip"><i class="bi bi-clock"></i> Due in {{ task.deadline|timeuntil }}</span>
+          {% endif %}
+
+          <span class="tl-chip"><i class="bi bi-calendar3"></i> {{ task.deadline|date:"d M, h:i A" }}</span>
+        </div>
+      </div>
+
+      {# Right: Edit link aur Delete button (popup JS kholti hai, URL data-url mein) #}
+      <div class="tl-act">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'edit_task' id=task.id %}"><i class="bi bi-pencil"></i> Edit</a>
+        <button type="button" class="btn btn-sm btn-outline-danger tl-del"
+                data-url="{% url 'delete_task' id=task.id %}"
+                data-title="{{ task.title }}"
+                aria-label="Delete {{ task.title }}"><i class="bi bi-trash"></i></button>
+      </div>
+    </article>
+    {% empty %}
+    {# Database mein koi task hi nahi (ya server filter se kuch nahi mila) #}
+    <div class="tl-empty">
+      <i class="bi bi-inbox"></i>
+      <h5 class="mt-3">No tasks found</h5>
+      <p>Try changing the filters, or add a new task.</p>
+      <a class="btn btn-primary" href="{% url 'add_task' %}"><i class="bi bi-plus-lg"></i> Add your first task</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  {# Quick find / overdue filter ke baad kuch na bache to ye dikhta hai (JS hidden hatati hai) #}
+  <div class="tl-empty" id="tlNoMatch" hidden>
+    <i class="bi bi-search"></i>
+    <h5 class="mt-3">No matching tasks</h5>
+    <p>Clear the quick find or the overdue filter.</p>
+  </div>
+
+  {# ========== 6. FLOATING BUTTONS: mobile pe Add (+), upar jaane ka arrow ========== #}
+  <a class="tl-fab" href="{% url 'add_task' %}" aria-label="Add task"><i class="bi bi-plus-lg"></i></a>
+  <button type="button" class="tl-top" id="tlTop" hidden aria-label="Back to top"><i class="bi bi-arrow-up"></i></button>
+
+  {# ========== 7. DELETE POPUP: HTML ka built-in <dialog>, library ki zarurat nahi ========== #}
+  <dialog class="tl-dialog" id="tlDialog">
+    <form method="POST" id="tlDelForm">
+      {% csrf_token %}
+      <h5 class="fw-bold"><i class="bi bi-exclamation-triangle text-danger"></i> Delete task?</h5>
+      <p class="text-muted"><b id="tlDlgTitle"></b> will be removed permanently.</p>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="btn btn-light" id="tlCancel">Cancel</button>
+        <button type="submit" class="btn btn-danger">Yes, delete</button>
+      </div>
+    </form>
+  </dialog>
+
+</div>{# /.tl #}
+{% endblock %}
+
+{# Is page ki JS, base.html ke extra_js wali jagah mein (main.js ke baad load hoti hai) #}
+{% block extra_js %}
+<script src="{% static 'tasks/js/task_list.js' %}"></script>
+{% endblock %}

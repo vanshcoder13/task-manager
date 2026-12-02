@@ -1,0 +1,204 @@
+/* ===== root.css: landing page ki styling (prefix rt-) ===== */
+
+/* Colors ek jagah variables mein: light theme default */
+.rt-page {
+    --rt-ink: #101418;
+    --rt-muted: #5b6672;
+    --rt-line: #d9dde2;
+    --rt-surface: #ffffff;
+    --rt-signal: #d92d27;      /* danger red */
+    --rt-on-signal: #ffffff;   /* red ke upar ka text */
+    --rt-amber: #b7791f;
+    --rt-ok: #1f8a5b;
+    color: var(--rt-ink);
+    font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    padding-bottom: 2rem;
+}
+
+/* Dark theme: base.html html tag par data-bs-theme="dark" lagata hai */
+[data-bs-theme="dark"] .rt-page {
+    --rt-ink: #e9ecef;
+    --rt-muted: #9aa5b1;
+    --rt-line: #2a3139;
+    --rt-surface: #161a1f;
+    --rt-signal: #ff5a52;
+    --rt-on-signal: #101418;
+    --rt-amber: #f2b24c;
+    --rt-ok: #4cc38a;
+}
+
+/* ---------- Hero ---------- */
+.rt-hero { padding-top: 2rem; }
+
+.rt-title {
+    font-weight: 900;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    max-width: 14ch;
+    margin-bottom: 1.25rem;
+}
+
+.rt-lead {
+    color: var(--rt-muted);
+    font-size: 1.15rem;
+    line-height: 1.6;
+    max-width: 46ch;       /* line length 80 se kam */
+    margin-bottom: 1.75rem;
+}
+
+/* Main button */
+.rt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.4rem;
+    background: var(--rt-signal);
+    color: var(--rt-on-signal);
+    font-weight: 800;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: transform 0.15s ease;
+}
+.rt-btn:hover { color: var(--rt-on-signal); transform: translateY(-2px); }
+
+.rt-signin { margin-top: 1rem; color: var(--rt-muted); }
+.rt-signin a { color: var(--rt-ink); font-weight: 600; }
+
+/* Keyboard focus dikhna chahiye (accessibility) */
+.rt-page a:focus-visible {
+    outline: 3px solid var(--rt-signal);
+    outline-offset: 3px;
+}
+
+/* ---------- Sample task list (hero ka main element) ---------- */
+.rt-mock {
+    background: var(--rt-surface);
+    border: 1px solid var(--rt-line);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.45);
+}
+.rt-mock-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--rt-line);
+}
+.rt-note { font-size: 0.8rem; color: var(--rt-muted); }
+
+.rt-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.95rem 1.1rem;
+    border-bottom: 1px solid var(--rt-line);
+    border-left: 4px solid transparent;
+}
+.rt-row:last-child { border-bottom: 0; }
+.rt-row-main { flex: 1; min-width: 0; }
+.rt-row-title { font-weight: 600; }
+.rt-row-meta { font-size: 0.85rem; color: var(--rt-muted); }
+.rt-row-icon { color: var(--rt-muted); font-size: 1.2rem; }
+
+/* Overdue row: laal border + halka laal background */
+.rt-row-overdue {
+    border-left-color: var(--rt-signal);
+    background: color-mix(in srgb, var(--rt-signal) 10%, transparent);
+}
+.rt-row-overdue .rt-row-meta { color: var(--rt-signal); font-weight: 600; }
+.rt-alert-icon {
+    color: var(--rt-signal);
+    font-size: 1.4rem;
+    animation: rt-pulse 1.6s ease-in-out infinite;  /* page ki ek hi animation */
+}
+@keyframes rt-pulse { 50% { opacity: 0.35; } }
+
+/* Completed row */
+.rt-ok-icon { color: var(--rt-ok); font-size: 1.2rem; }
+.rt-row-done .rt-row-title { text-decoration: line-through; color: var(--rt-muted); }
+
+/* Priority badges */
+.rt-pr {
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+}
+.rt-pr-h { color: var(--rt-signal); }
+.rt-pr-m { color: var(--rt-amber); }
+.rt-pr-l { color: var(--rt-ok); }
+
+/* ---------- Sections ---------- */
+.rt-section { padding-top: 5rem; }
+.rt-h2 {
+    font-weight: 800;
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    letter-spacing: -0.01em;
+    margin-bottom: 1.5rem;
+}
+
+/* Features: border-top line hi structure hai, cards nahi */
+.rt-feature {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--rt-line);
+}
+.rt-feature > i { font-size: 1.6rem; color: var(--rt-signal); line-height: 1.2; }
+.rt-feature h3, .rt-step h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.25rem; }
+.rt-feature p, .rt-step p { color: var(--rt-muted); margin: 0; max-width: 40ch; }
+
+/* How to use: steps */
+.rt-step { border-top: 3px solid var(--rt-ink); padding-top: 1rem; height: 100%; }
+.rt-step-no {
+    display: block;
+    font-weight: 900;
+    font-size: 2.6rem;
+    line-height: 1;
+    color: var(--rt-signal);
+    margin-bottom: 0.5rem;
+}
+
+/* Tech stack: icon + naam + kaam */
+.rt-stack {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1.25rem;
+}
+.rt-stack li { display: flex; flex-direction: column; gap: 0.15rem; border-top: 1px solid var(--rt-line); padding-top: 1rem; }
+.rt-stack i { font-size: 1.8rem; color: var(--rt-signal); }
+.rt-stack span { color: var(--rt-muted); font-size: 0.9rem; }
+
+/* ---------- Closing CTA + footer ---------- */
+.rt-cta {
+    margin-top: 5rem;
+    padding: 2.25rem;
+    border: 2px solid var(--rt-ink);
+    border-radius: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+.rt-cta-title { font-weight: 800; font-size: 1.6rem; margin: 0; }
+.rt-foot { margin: 2rem 0 0; color: var(--rt-muted); font-size: 0.9rem; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 575.98px) {
+    .rt-section, .rt-cta { margin-top: 0; padding-top: 3rem; }
+    .rt-cta { padding: 1.5rem; margin-top: 3rem; }
+    .rt-btn { width: 100%; justify-content: center; }
+}
+
+/* Jinko motion se dikkat hoti hai unke liye animation band */
+@media (prefers-reduced-motion: reduce) {
+    .rt-alert-icon { animation: none; }
+    .rt-btn { transition: none; }
+}

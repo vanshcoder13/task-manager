@@ -1,0 +1,88 @@
+{% extends 'tasks/base.html' %}
+{% load static %}
+
+{% block title %}Sign in | Task Manager{% endblock %}
+
+{# Login ka apna CSS (prefix lg-) aur font #}
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="{% static 'tasks/css/login.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="lg-page">
+  <div class="lg-wrap">
+
+    {# Left: welcome text + sample row (sample sirf laptop par) #}
+    <section>
+      <h1 class="lg-title">Pick up where you left off.</h1>
+      <p class="lg-lead">Sign in to see your pending, completed and overdue tasks.</p>
+
+      <div class="lg-sample d-none d-lg-flex" aria-hidden="true">
+        <i class="bi bi-exclamation-octagon-fill lg-sample-icon"></i>
+        <div>
+          <div class="fw-semibold">Submit DBMS assignment</div>
+          <div class="lg-sample-meta">Overdue by 2 days</div>
+          <div class="lg-sample-note">Sample data</div>
+        </div>
+      </div>
+    </section>
+
+    {# Right: login form #}
+    <section class="lg-card">
+      <h2 class="lg-card-title">Sign in</h2>
+
+      <form method="POST">
+        {% csrf_token %}
+
+        {# Form-level error (jaise galat username/password) #}
+        {% if form.non_field_errors %}
+          <div class="lg-error" role="alert">
+            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+          </div>
+        {% endif %}
+
+        {# Username: galat attempt ke baad bhara rehta hai #}
+        <div class="mb-3">
+          <label for="id_username" class="lg-label">Username or email</label>
+          <div class="input-group lg-field">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input type="text" name="username" id="id_username" class="form-control"
+                   value="{{ form.username.value|default:'' }}"
+                   autocomplete="username" autofocus required>
+          </div>
+          {% for error in form.username.errors %}<div class="lg-field-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        {# Password: kabhi dobara bhara nahi jata. Eye button login.js chalata hai #}
+        <div class="mb-4">
+          <label for="id_password" class="lg-label">Password</label>
+          <div class="input-group lg-field">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" name="password" id="id_password" class="form-control"
+                   autocomplete="current-password" required>
+            <button type="button" class="lg-toggle" data-target="id_password" aria-label="Show password">
+              <i class="bi bi-eye"></i>
+            </button>
+          </div>
+          {% for error in form.password.errors %}<div class="lg-field-error">{{ error }}</div>{% endfor %}
+        </div>
+
+        <button type="submit" class="lg-btn">
+          <i class="bi bi-box-arrow-in-right"></i> Sign in
+        </button>
+      </form>
+
+      <p class="lg-switch">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+    </section>
+
+  </div>
+</div>
+{% endblock %}
+
+{# Login ki apni JS (sirf password show/hide) #}
+{% block extra_js %}
+<script src="{% static 'tasks/js/login.js' %}"></script>
+{% endblock %}

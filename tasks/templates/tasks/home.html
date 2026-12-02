@@ -1,0 +1,150 @@
+{% extends 'tasks/base.html' %}
+{% load static %}
+
+{% block title %}Task Manager Pro | Operations Command Center{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'tasks/css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="hm-viewport">
+
+  {# 1. TELEMETRY STRIP (Clean - No duplicate button) #}
+  <header class="hm-top-bar">
+    <div class="hm-live-clock">
+      <span class="hm-pulse-dot" aria-hidden="true"></span>
+      <span>SYSTEM LIVE: <span id="hmClock">--:--:--</span></span>
+    </div>
+    <div class="text-muted small fw-semibold">
+      <i class="bi bi-shield-lock-fill text-success"></i> Hardened Session
+    </div>
+  </header>
+
+  {# 2. HERO PRESENTATION #}
+  <section class="hm-hero-container">
+    
+    <div>
+      <div class="hm-eyebrow-pill">
+        <i class="bi bi-shield-check"></i> High-Throughput Task Architecture
+      </div>
+
+      <h1 class="hm-headline">
+        Master your workflow with <br>
+        <span class="hm-headline-gradient">absolute control & speed</span>.
+      </h1>
+
+      <p class="hm-lead-text">
+        <span id="hmGreeter" class="fw-semibold text-primary">Welcome, Engineer</span>. 
+        Engineered with Django 6.1 MVT patterns, robust server-side query filtering, and a persistent client-side UI telemetry engine.
+      </p>
+
+      <div class="hm-cta-stack">
+        <a href="{% url 'task_list' %}" class="hm-btn-glow">
+          <i class="bi bi-kanban"></i> Launch Workspace
+        </a>
+        <a href="{% url 'add_task' %}" class="hm-btn-glass">
+          <i class="bi bi-plus-lg"></i> Create Task
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <div class="hm-terminal-window">
+        <div class="hm-terminal-header">
+          <div class="hm-terminal-dots">
+            <span class="hm-dot hm-dot-red"></span>
+            <span class="hm-dot hm-dot-yellow"></span>
+            <span class="hm-dot hm-dot-green"></span>
+          </div>
+          <span class="hm-terminal-title">django-taskmanager-core</span>
+          <span class="badge bg-secondary opacity-50 small">v6.1</span>
+        </div>
+
+        <div class="hm-terminal-body">
+          <div class="t-muted"># Initialize Architecture Pipeline</div>
+          <div><span class="t-purple">from</span> django.db <span class="t-purple">import</span> models</div>
+          <div><span class="t-purple">from</span> django.contrib.auth <span class="t-purple">import</span> get_user_model</div>
+          <br>
+          <div><span class="t-blue">class</span> <span class="t-amber">TaskManagerEngine</span>:</div>
+          <div class="ps-3"><span class="t-muted"># Transaction Isolation Layer</span></div>
+          <div class="ps-3">csrf_protection = <span class="t-green">True</span></div>
+          <div class="ps-3">security_audited = <span class="t-green">"Strict POST"</span></div>
+          <div class="ps-3">reactive_mirror = <span class="t-blue">"Zero Library DOM"</span></div>
+          <br>
+          <div class="t-muted">>>> Pipeline Nominal: Ready to Dispatch.</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  {# 3. METRICS #}
+  <section class="hm-metrics-grid">
+    <div class="hm-metric-card">
+      <div class="hm-metric-num hm-stat-counter" data-count="100" data-suffix="%">0</div>
+      <div class="hm-metric-label">CSRF Integrity</div>
+    </div>
+
+    <div class="hm-metric-card">
+      <div class="hm-metric-num hm-stat-counter" data-count="3" data-suffix=" Tiers">0</div>
+      <div class="hm-metric-label">Priority Engine</div>
+    </div>
+
+    <div class="hm-metric-card">
+      <div class="hm-metric-num hm-stat-counter" data-count="0" data-suffix="ms">0</div>
+      <div class="hm-metric-label">Client Sync Latency</div>
+    </div>
+
+    <div class="hm-metric-card">
+      <div class="hm-metric-num hm-stat-counter" data-count="6" data-suffix=".1">0</div>
+      <div class="hm-metric-label">Django Framework</div>
+    </div>
+  </section>
+
+  {# 4. THREE PILLARS #}
+  <section>
+    <div class="hm-section-header">
+      <span class="text-primary fw-bold text-uppercase small letter-spacing-1">Production Standard</span>
+      <h2 class="fw-bold mt-2">Architecture Pillars</h2>
+    </div>
+
+    <div class="hm-feature-grid">
+      <div class="hm-feature-box">
+        <div class="hm-box-icon icon-blue">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <h3 class="hm-box-title">ISO-8601 Temporal Sync</h3>
+        <p class="hm-box-text">
+          Zero timezone drift across client browsers. Form inputs use zero-padded local ISO standard dates.
+        </p>
+      </div>
+
+      <div class="hm-feature-box">
+        <div class="hm-box-icon icon-purple">
+          <i class="bi bi-shield-lock"></i>
+        </div>
+        <h3 class="hm-box-title">Hardened POST Safeguards</h3>
+        <p class="hm-box-text">
+          State changing routes reject GET requests outright. Enforced via Django's <code>@require_POST</code>.
+        </p>
+      </div>
+
+      <div class="hm-feature-box">
+        <div class="hm-box-icon icon-emerald">
+          <i class="bi bi-palette"></i>
+        </div>
+        <h3 class="hm-box-title">Universal Dark/Light Engine</h3>
+        <p class="hm-box-text">
+          Instantaneous theme persistence powered by <code>localStorage</code>. Zero layout shifts.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'tasks/js/home.js' %}"></script>
+{% endblock %}
